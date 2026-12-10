@@ -172,6 +172,9 @@ function replaceComparisons(text, store) {
     .replace(/(?:aged|age band(?: is)?|age group(?: is)?) (?:60 (?:or (?:more|older|over|above)|and (?:over|above|older)|\+|plus)|at least 60|60\+)/g, () =>
       ` age ${comparison(store, { op: 'eq', value: '60+' })}`,
     )
+    .replace(/\b(?:is|are) (?:at least 60 years(?: old)?|60 (?:years (?:old )?)?(?:or older|and (?:older|over|above)))(?![\w])/g, () =>
+      ` is aged ${comparison(store, { op: 'eq', value: '60+' })}`,
+    )
     .replace(/(?:aged|age band(?: is)?|age group(?: is)?) (18|26|36|46)(?:-| to )(25|35|45|59)/g, (_, a, b) =>
       ` age ${comparison(store, { op: 'eq', value: `${a}-${b}` })}`,
     );

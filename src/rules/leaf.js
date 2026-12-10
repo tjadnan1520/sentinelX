@@ -140,7 +140,7 @@ const FIELDS = [
   [/customer(?:'s)? (?:id|identifier|number)|id of the customer/, 'event.customer.id'],
   [/(?:customer's own|source|sending|paying|their own) account|account (?:id|number|identifier)/, 'event.account_id'],
   [/analyst.*verdict|verdict/, 'event.verdict'],
-  [/amount|\btaka\b|value of (?:the|this)|(?:payment|transfer|cashout|transaction) (?:is|of)|sends?\b|is for\b/, 'event.amount'],
+  [/amount|\btaka\b|value of (?:the|this)|(?:payment|transfer|cashout|transaction) (?:is|of)|sends?\b|is for\b|\bsum\b|(?:money|value) being (?:sent|paid|transferred)/, 'event.amount'],
   [/(?:event|transaction|payment) type|type of (?:event|transaction|payment)|kind of (?:event|transaction|payment)/, 'event.type'],
 ];
 
@@ -161,7 +161,7 @@ function predicate(text, comparison) {
   if (has(text, /how many days ago .*first paid|days since .*first paid/)) {
     return comparison && { fact: 'counterparty.first_seen_days', op: comparison.op, value: comparison.value };
   }
-  if (has(text, /payee|recipient|someone|beneficiary/) && !has(text, /name|bank|account (?:id|number)|added|saved/)) {
+  if (has(text, /payee|recipient|someone|beneficiary|\bperson\b|whoever|receiving/) && !has(text, /name|bank|account (?:id|number)|added|saved/)) {
     if (has(text, /never (?:been )?(?:paid|sent)|(?:not|n't) (?:ever )?(?:been )?paid .*before|never before|first[- ]time|brand[- ]new|\bnew\b/)) {
       const flipped = has(text, /(?:is not|isn't) (?:a )?(?:brand[- ])?new/);
       return bool('counterparty.is_new', !flipped);
@@ -243,7 +243,7 @@ export function parseLeaf(text, store) {
     return fact === UNKNOWN ? unknown() : compare(fact);
   }
 
-  const latest = !window && /\b(?:latest|last|most recent|previous|earlier)\b/.test(text) && latestValueFact(text);
+  const latest = !window && /\b(?:latest|last|most recent(?:ly)?|previous|earlier)\b/.test(text) && latestValueFact(text);
   if (latest) return valueLeaf(latest, text, main, store);
 
   const aggregating = /number of|how many|\btimes\b|count|\btotal\b|\bsum\b|add(?:s|ed)? up|combined|altogether|largest|biggest|highest|maximum|different|distinct|separate|unique/.test(text);
@@ -263,7 +263,7 @@ export function parseLeaf(text, store) {
   if (/balance|(?:can|could) still spend|available (?:money|funds)|spendable/.test(text)) return compare('account.balance');
   // "300 percent" is swallowed into the comparison, so look at its unit too.
   if (/percent|per cent|%/.test(`${text} ${main?.unit ?? ''}`)) return compare('txn.amount_pct_of_monthly_avg');
-  if (/o'clock|\bhour\b|time of day|clock (?:in|showed|shows)/.test(text)) return compare('txn.hour');
+  if (/o'clock|\bhour\b|time of day|dhaka (?:clock|time)|clock (?:in|showed|shows)/.test(`${text} ${main?.unit ?? ''}`)) return compare('txn.hour');
 
   if (/\bhome\b/.test(text) && !text.includes('«q') && typeof main?.value !== 'string' && main?.op !== 'in' && main?.op !== 'not_in' && main?.op !== 'is_missing') {
     return main
