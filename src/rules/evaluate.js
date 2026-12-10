@@ -50,7 +50,7 @@ export function testCondition(condition, getFact) {
 
 /**
  * Run the rules in order. When several rules match, the most severe decision
- * wins and the reasons are listed in evaluation order.
+ * wins; its rules supply the reasons, in evaluation order.
  */
 
 export function evaluateRules(ruleset, getFact) {
@@ -70,7 +70,9 @@ export function evaluateRules(ruleset, getFact) {
   for (const rule of matched) {
     if (SEVERITY[rule.then.decision] > SEVERITY[decision]) decision = rule.then.decision;
   }
-  const reasons = [...new Set(matched.map((r) => r.then.reason))].filter((r) => r !== 'NONE');
+  // Only the rules that agree with the winning decision explain it.
+  const winners = matched.filter((r) => r.then.decision === decision);
+  const reasons = [...new Set(winners.map((r) => r.then.reason))].filter((r) => r !== 'NONE');
 
   return {
     decision,

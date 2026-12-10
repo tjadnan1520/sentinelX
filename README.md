@@ -180,7 +180,7 @@ Each ruleset is compiled once, when it arrives:
 3. `structure.js` builds the `all` / `any` / `not` tree.
 4. `leaf.js` maps each phrase to a keyword from the keyword table. Anything the table does not define is treated as a missing fact.
 
-When several rules match, the most severe decision wins (DECLINE > HOLD > APPROVE) and their reasons are listed in evaluation order.
+When several rules match, the most severe decision wins (DECLINE > HOLD > APPROVE), and `reason_codes` lists the reasons of the rules with that decision, in evaluation order.
 
 ### Known limitation
 

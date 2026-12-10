@@ -21,7 +21,9 @@ export class Session {
 
   // Resolve with { status, body } when this event is ready to process.
   submit(event) {
-    const payload = canonicalJson(event);
+    // A re-delivery may carry a new received_at and is still the same event.
+    const { received_at, ...content } = event;
+    const payload = canonicalJson(content);
     const { seq } = event;
 
     const processed = this.done.get(seq);
