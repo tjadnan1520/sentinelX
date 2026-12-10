@@ -1,5 +1,6 @@
 import express from 'express';
 import { ApiError, validateEvent } from './validation/validate.js';
+import { submitEvent } from './session/store.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -20,9 +21,14 @@ function parseBody(raw) {
   }
 }
 
-app.post('/decide', (req, res) => {
-  const event = validateEvent(parseBody(req.body));
-  res.status(200).json({ event });
+app.post('/decide', async (req, res, next) => {
+  try {
+    const event = validateEvent(parseBody(req.body));
+    const { status, body } = await submitEvent(event);
+    res.status(status).json(body);
+  } catch (err) {
+    next(err);
+  }
 });
 
 // eslint-disable-next-line no-unused-vars
