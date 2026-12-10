@@ -33,7 +33,7 @@ The service receives the events of simulated banking nights, reads fraud rules w
 | Runtime | Node.js 20 or newer (the Docker image uses Node 22) |
 | Web framework | Express 4 (the only dependency) |
 | Storage | In memory, one state object per `session_id`. No database |
-| Rule reading | Hand-written deterministic parser. No AI model at runtime |
+| Rule reading | Hand-written deterministic parser, with an optional Gemini fallback |
 | Tests | Node's built-in test runner (`node:test`) |
 | Container | Docker (`node:22-alpine`) |
 
@@ -69,6 +69,8 @@ For development, `npm run dev` restarts the server whenever a file changes.
 | Environment variable | Default | Meaning |
 | --- | --- | --- |
 | `PORT` | `3000` | Port the server listens on |
+| `GEMINI_API_KEY` | not set | Optional. Enables the Gemini fallback for unreadable rules |
+| `GEMINI_MODEL` | `gemini-flash-lite-latest` | Optional. Model used by the fallback |
 
 ```bash
 PORT=8080 npm start                 # macOS / Linux / Git Bash
@@ -212,4 +214,4 @@ problem_set/       problem statement, rule language and practice night
 
 Commits made with the assistant carry a `Co-Authored-By` line.
 
-**At runtime the service uses no AI model and calls no external API.** Rules are read by the parser described above, so the same input always gives the same output.
+**At runtime, rules are read by the parser described above.** If `GEMINI_API_KEY` is set and the parser cannot read part of a rule, the rule text is sent to Google Gemini (`gemini-flash-lite-latest`) when the ruleset arrives. The answer is validated, and if the call is slow or fails the parser's result is used. Payment decisions never call an AI model. Without the key the service calls no external API.

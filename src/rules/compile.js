@@ -5,7 +5,13 @@ import { buildTree, lex, mergeFragments } from './structure.js';
 import { isCompleteLeaf, parseLeaf } from './leaf.js';
 import { isEchoedFact } from '../features/facts.js';
 
+// Rules the parser could not read, as translated by the optional LLM fallback.
+export const overrides = new Map();
+
 export function compileRule({ id, text }) {
+  const known = overrides.get(text);
+  if (known) return { id, ...known };
+
   const store = { quotes: [], comparisons: [] };
   const outcome = splitOutcome(normaliseText(text, store));
   const tokens = mergeFragments(lex(tokenise(outcome.condition, store)), (leaf) =>

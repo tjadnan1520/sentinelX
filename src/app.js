@@ -1,6 +1,7 @@
 import express from 'express';
 import { ApiError, validateEvent } from './validation/validate.js';
 import { submitEvent } from './session/store.js';
+import { prepareRules } from './rules/llm.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -24,6 +25,7 @@ function parseBody(raw) {
 app.post('/decide', async (req, res, next) => {
   try {
     const event = validateEvent(parseBody(req.body));
+    await prepareRules(event);
     const { status, body } = await submitEvent(event);
     res.status(status).json(body);
   } catch (err) {
