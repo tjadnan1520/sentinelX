@@ -4,8 +4,18 @@ A real-time bank fraud rule engine, built for the **RUET CSE Fest 2K27 AI Hackat
 
 The service receives the events of simulated banking nights, reads fraud rules written in plain English, keeps every account balance correct, and answers each event in the same HTTP request, even when events arrive out of order, twice, late or never.
 
+## Live service
+
+**Base URL:** https://sentinel-x-blue.vercel.app
+
+| Endpoint | URL |
+| --- | --- |
+| Health check | https://sentinel-x-blue.vercel.app/health |
+| Decide (`POST`) | https://sentinel-x-blue.vercel.app/decide |
+
 ## Contents
 
+- [Live service](#live-service)
 - [Tech stack](#tech-stack)
 - [Setup](#setup)
 - [API](#api)
@@ -130,7 +140,7 @@ To replay the official practice night (Night 0) against a running server and com
 
 ```bash
 npm run night0                          # against http://localhost:3000
-npm run night0 -- https://your-host     # against a deployed service
+npm run night0 -- https://sentinel-x-blue.vercel.app   # against the live service
 ```
 
 ## Deployment
@@ -143,7 +153,8 @@ docker run -p 3000:3000 night-watch
 Any host that runs Node.js or Docker and provides HTTPS will work, with two conditions:
 
 - Run exactly **one instance**. All state is in process memory, so a second replica would split the nights between them.
-- Use a plan that **does not sleep or restart** when idle, because a restart loses all state.
+- Avoid restarts while a night is running, because a restart loses all state.
+- Serverless platforms start several instances under load, so they do not meet these conditions.
 
 ## How it works
 
