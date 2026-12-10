@@ -192,17 +192,20 @@ function replaceComparisons(text, store) {
       new RegExp(`(?:equals|is equal to|equal to|is the same as|matches exactly|reads|is set to) (?:exactly )?(?:the value )?(${ITEM})`, 'g'),
       explicit('eq'),
     )
-    .replace(new RegExp(`(?:\\bis|\\bare|\\bwas) (?:the value )?(${SCALAR})(?: (?:taka|minutes?|days?|percent|o'clock))?`, 'g'), explicit('eq'));
+    // A colon after it means a list header ("any of these is true:"), not a value.
+    .replace(new RegExp(String.raw`(?:\bis|\bare|\bwas) (?:the value )?(${SCALAR})(?: (?:taka|minutes?|days?|percent|o'clock))?(?!\s*:)`, 'g'), explicit('eq'));
   return out;
 }
 
-const KIND = '(?:(?:an?|the) )?(?:transfers?|(?:mfs )?cashouts?|card payments?|bill payments?|log[- ]?ins?)\b';
-const KIND_JOIN = '(?:\s*,\s*(?:or |and )?|\s+or\s+|\s+and\s+)';
+const KIND = String.raw`(?:(?:an?|the) )?(?:transfers?|(?:mfs )?cashouts?|card payments?|bill payments?|log[- ]?ins?)\b`;
+const KIND_JOIN = String.raw`(?:\s*,\s*(?:or |and )?|\s+or\s+|\s+and\s+)`;
 
 /** Event types said together must not be split at their "or". */
 function collapseKinds(text) {
-  const list = new RegExp(`\b${KIND}(?:${KIND_JOIN}${KIND})+`, 'g');
+  const list = new RegExp(String.raw`\b${KIND}(?:${KIND_JOIN}${KIND})+`, 'g');
+  const verb = '(?:logged in|transferred|sent (?:a )?transfers?|made (?:a )?transfers?|cashout|paid)';
   return text
+    .replace(new RegExp(`\\b(${verb}),? (?:or|and) (?:(?:has|have) )?(${verb})\\b`, 'g'), '$1 $2')
     .replace(/outgoing (?:payments?|transactions?) ?\([^)]*\)/g, 'outgoing payments')
     .replace(list, (match) => match.replace(new RegExp(KIND_JOIN, 'g'), ' '))
     .replace(/outgoing (?:payments?|transactions?),? (?:meaning|that is|that means|namely|which means) [^,.;:()]*?(?:bill payments?),?/g, 'outgoing payments');

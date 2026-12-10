@@ -233,6 +233,7 @@ export function parseLeaf(text, store) {
   // Minutes since something happened.
   const minutesSince =
     (main?.ago && !main.unit?.startsWith('day') && !/\bdays?\b/.test(text)) ||
+    (main?.unit?.startsWith('min') && /\bsince\b|\bpassed\b|\belapsed\b/.test(text)) ||
     /minutes? (?:have |had |has )?(?:passed |gone by |elapsed )?since|time since|minutes since|how long ago/.test(text);
   if (minutesSince) {
     const fact = minutesSinceFact(text);
@@ -260,7 +261,7 @@ export function parseLeaf(text, store) {
   if (/percent|per cent|%|percentage/.test(text)) return compare('txn.amount_pct_of_monthly_avg');
   if (/o'clock|\bhour\b|time of day|clock (?:in|showed|shows)/.test(text)) return compare('txn.hour');
 
-  if (/\bhome\b/.test(text) && !text.includes('«q') && main?.op !== 'in' && main?.op !== 'not_in' && main?.op !== 'is_missing') {
+  if (/\bhome\b/.test(text) && !text.includes('«q') && typeof main?.value !== 'string' && main?.op !== 'in' && main?.op !== 'not_in' && main?.op !== 'is_missing') {
     return main
       ? compare('txn.geo_is_home')
       : { fact: 'txn.geo_is_home', op: 'eq', value: !AWAY.test(text) };
