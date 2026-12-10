@@ -1,5 +1,7 @@
 import { Ledger } from './ledger.js';
 import { explain } from './explain.js';
+import { History } from '../features/history.js';
+import { factLookup } from '../features/facts.js';
 import { compileRuleset } from '../rules/compile.js';
 import { evaluateRules } from '../rules/evaluate.js';
 import { ApiError } from '../validation/validate.js';
@@ -19,7 +21,7 @@ export class Night {
     this.gapTimeoutMs = config.gap_timeout_ms;
     this.ledger = new Ledger(config);
     this.ruleset = null;
-    this.events = new Map(); // seq -> processed event
+    this.history = new History();
     this.fraudPayees = new Set();
   }
 
@@ -36,12 +38,8 @@ export class Night {
   /** Process the next event of the night and return { status, body }. */
   apply(event) {
     const reply = this.handle(event);
-    this.remember(event);
+    this.history.add(event);
     return reply;
-  }
-
-  remember(event) {
-    this.events.set(event.seq, event);
   }
 
   handle(event) {
@@ -71,7 +69,7 @@ export class Night {
 
   verdict({ ref_seq, verdict }) {
     this.ledger.resolveHold(ref_seq, verdict);
-    const target = this.events.get(ref_seq);
+    const target = this.history.bySeq.get(ref_seq);
     if (verdict === 'FRAUD' && target?.type === 'TRANSFER') {
       this.fraudPayees.add(target.counterparty.account_id);
     }
@@ -107,7 +105,7 @@ export class Night {
       });
     }
 
-    const getFact = this.factsFor(event);
+    const getFact = factLookup(event, this);
     const outcome = evaluateRules(this.ruleset, getFact);
     const facts = Object.fromEntries(
       this.ruleset.reads.map((name) => [name, getFact(name) ?? null]),
@@ -134,11 +132,6 @@ export class Night {
       facts,
       explanation: explain(decision, reasons, outcome.matched, facts),
     });
-  }
-
-  /** Returns a lookup from fact name to its value for this event. */
-  factsFor() {
-    return () => undefined;
   }
 
   moneyReply(event, { decision, reasons, matched = [], actions = [], facts, explanation }) {
