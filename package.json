@@ -1,0 +1,17 @@
+{
+  "name": "night-watch",
+  "version": "1.0.0",
+  "description": "Night Watch - real-time fraud rule engine (RUET CSE Fest 2K27)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/",
+    "night0": "node scripts/run-night0.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
