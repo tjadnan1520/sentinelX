@@ -6,12 +6,12 @@ The service receives the events of simulated banking nights, reads fraud rules w
 
 ## Live service
 
-**Base URL:** https://sentinel-x-blue.vercel.app
+**Base URL:** https://sentinel-x-ocf3.onrender.com
 
 | Endpoint | URL |
 | --- | --- |
-| Health check | https://sentinel-x-blue.vercel.app/health |
-| Decide (`POST`) | https://sentinel-x-blue.vercel.app/decide |
+| Health check | https://sentinel-x-ocf3.onrender.com/health |
+| Decide (`POST`) | https://sentinel-x-ocf3.onrender.com/decide |
 
 ## Contents
 
@@ -140,7 +140,7 @@ To replay the official practice night (Night 0) against a running server and com
 
 ```bash
 npm run night0                          # against http://localhost:3000
-npm run night0 -- https://sentinel-x-blue.vercel.app   # against the live service
+npm run night0 -- https://sentinel-x-ocf3.onrender.com   # against the live service
 ```
 
 ## Deployment
