@@ -6,12 +6,12 @@ The service receives the events of simulated banking nights, reads fraud rules w
 
 ## Live service
 
-**Base URL:** https://sentinel-x-ocf3.onrender.com
+**Base URL:** https://sentinelx-ai-rxb2.onrender.com
 
 | Endpoint | URL |
 | --- | --- |
-| Health check | https://sentinel-x-ocf3.onrender.com/health |
-| Decide (`POST`) | https://sentinel-x-ocf3.onrender.com/decide |
+| Health check | https://sentinelx-ai-rxb2.onrender.com/health |
+| Decide (`POST`) | https://sentinelx-ai-rxb2.onrender.com/decide |
 
 ## Contents
 
@@ -142,7 +142,7 @@ To replay the official practice night (Night 0) against a running server and com
 
 ```bash
 npm run night0                          # against http://localhost:3000
-npm run night0 -- https://sentinel-x-ocf3.onrender.com   # against the live service
+npm run night0 -- https://sentinelx-ai-rxb2.onrender.com   # against the live service
 ```
 
 ## Deployment
