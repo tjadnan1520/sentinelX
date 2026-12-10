@@ -1,4 +1,5 @@
 // Every f.* keyword of the table (Rule Language section 2), described as data.
+// Keep this registry aligned with the rule language specification.
 
 const OUT = ['TRANSFER', 'MFS_CASHOUT', 'CARD_TXN', 'BILL_PAY'];
 const CARD = ['CARD_TXN'];

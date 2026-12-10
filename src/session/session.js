@@ -14,12 +14,12 @@ export class Session {
   constructor(night) {
     this.night = night;
     this.nextSeq = 1;
-    this.done = new Map(); // seq -> { payload, reply }
-    this.waiting = new Map(); // seq -> { event, payload, resolvers, arrivedAt }
+    this.done = new Map();
+    this.waiting = new Map();
     this.timer = null;
   }
 
-  /** Resolves with { status, body } once the event's turn has come. */
+  // Resolve with { status, body } when this event is ready to process.
   submit(event) {
     const payload = canonicalJson(event);
     const { seq } = event;

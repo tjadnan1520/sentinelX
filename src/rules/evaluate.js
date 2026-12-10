@@ -7,6 +7,7 @@ const normalise = (s) => s.normalize('NFC').toLowerCase();
  * A leaf is false whenever the fact is missing or has a type the operator does
  * not accept. is_missing is the one exception.
  */
+
 function testLeaf({ op, value }, fact) {
   const absent = fact === undefined || fact === null;
   if (op === 'is_missing') return absent;
@@ -51,6 +52,7 @@ export function testCondition(condition, getFact) {
  * Run the rules in order. When several rules match, the most severe decision
  * wins and the reasons are listed in evaluation order.
  */
+
 export function evaluateRules(ruleset, getFact) {
   const matched = [];
   for (const rule of ruleset.rules) {
