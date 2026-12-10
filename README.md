@@ -1,4 +1,4 @@
-# Night Watch
+# SentinelX
 
 A real-time bank fraud rule engine, built for the **RUET CSE Fest 2K27 AI Hackathon** (Mission 01, online preliminary).
 
