@@ -75,6 +75,11 @@ const conditions = [
   ['If the number of different accounts that sent transfers to this payee in the 60 minutes before this one, counting this one, is at least 3', 'f.senders_to_cp_60m gte 3'],
   ['If the number of different accounts that sent transfers to this payee in the 60 minutes before this one, not counting this one, is at least 3', 'f.payers_60m gte 3'],
   ['If the device risk score is 80 or more', 'unknown gte 80'],
+  ['If the amount is at least 300 percent of the customer\'s average monthly outgoing amount', 'txn.amount_pct_of_monthly_avg gte 300'],
+  ['If the amount is 300 percent or more of what the customer usually sends out in a month', 'txn.amount_pct_of_monthly_avg gte 300'],
+  [`If adding this one to the outgoing payments ${OUT} from the same account in the 30 minutes before it gives a total of at least 70000 Taka`, 'f.out_sum_30m_inc gte 70000'],
+  [`If the total of outgoing payments ${OUT} from this account in the 30 minutes before this one, with this one added in, is at least 70000`, 'f.out_sum_30m_inc gte 70000'],
+  ['If what the customer wrote on it contains any of these, ignoring case: "urgent", "gift"', 'event.memo contains_any ["urgent","gift"]'],
 
   ['If it is not the case that both the amount is less than 500 and the rail is BEFTN',
     'not(all(event.amount lt 500, event.rail eq "BEFTN"))'],

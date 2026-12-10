@@ -153,6 +153,11 @@ function replaceInclusion(text) {
     .replace(
       new RegExp(`,? ?(?:and )?(?:also )?(?:counting|including|plus|together with|along with) ${current}(?: itself)?(?: too| as well)?(?: if it (?:qualifies|is one|counts))?|,? ?(?:and )?${current}(?: itself)? (?:is |also )?(?:also )?(?:counted|included|counts)(?: too| as well)?(?: if it (?:qualifies|is one))?`, 'g'),
       ' inccur ',
+    )
+    // "adding this one to the payments ...", "with this one added in"
+    .replace(
+      new RegExp(`(?:\\b(?:after |when you )?(?:adding|if you add) ${current}(?: itself)?(?: in| on)?(?: to)?|\\b(?:with )?${current}(?: itself)? added(?: in| on)?)(?![\\w])`, 'g'),
+      ' inccur ',
     );
 }
 

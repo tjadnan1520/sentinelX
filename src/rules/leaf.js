@@ -41,8 +41,11 @@ function minutesSinceFact(text) {
   return UNKNOWN;
 }
 
+// The memo, by name or as "what the customer wrote on it".
+const MEMO = /memo|\bnote\b|message|reference text|what (?:the customer|they|was) (?:wrote|written|typed)|(?:text|words?) (?:the customer|they) (?:wrote|typed)/;
+
 function latestValueFact(text) {
-  if (has(text, /memo|\bnote\b|message/)) {
+  if (has(text, MEMO)) {
     return eventKinds(text).has('cashout') ? 'f.last_out_memo' : 'f.last_memo';
   }
   if (has(text, /reset/) && has(text, /method|how|way/)) return 'f.last_reset_method';
@@ -105,7 +108,7 @@ function aggregateFact(text, window, include, filter) {
 
 // First match wins, so the specific phrases come before the general words.
 const FIELDS = [
-  [/memo|\bnote\b|message|reference text/, 'event.memo'],
+  [MEMO, 'event.memo'],
   [/(?:saved|added|beneficiary).*\bbank\b|beneficiary(?:'s)? bank/, 'event.beneficiary.bank'],
   [/(?:saved|added|beneficiary).*\bname\b|beneficiary(?:'s)? name/, 'event.beneficiary.name'],
   [/beneficiary(?:'s)? account|account (?:saved|added) as/, 'event.beneficiary.account_id'],
@@ -258,7 +261,8 @@ export function parseLeaf(text, store) {
   if (said) return said;
 
   if (/balance|(?:can|could) still spend|available (?:money|funds)|spendable/.test(text)) return compare('account.balance');
-  if (/percent|per cent|%|percentage/.test(text)) return compare('txn.amount_pct_of_monthly_avg');
+  // "300 percent" is swallowed into the comparison, so look at its unit too.
+  if (/percent|per cent|%/.test(`${text} ${main?.unit ?? ''}`)) return compare('txn.amount_pct_of_monthly_avg');
   if (/o'clock|\bhour\b|time of day|clock (?:in|showed|shows)/.test(text)) return compare('txn.hour');
 
   if (/\bhome\b/.test(text) && !text.includes('«q') && typeof main?.value !== 'string' && main?.op !== 'in' && main?.op !== 'not_in' && main?.op !== 'is_missing') {
